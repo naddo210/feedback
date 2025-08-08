@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I-foc Bath Solution - Feedback</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #6dd5ed, #2193b0);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+  .container {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    max-width: 500px;
+    width: 100%;
+    animation: fadeIn 1s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  h2 {
+    text-align: center;
+    color: #0d5668;
+    margin-bottom: 20px;
+  }
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+  }
+  input, select, textarea, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  textarea {
+    resize: none;
+    height: 80px;
+  }
+  button {
+    background: linear-gradient(135deg, #6dd5ed, #2193b0);
+    color: white;
+    border: none;
+    font-size: 18px;
+    margin-top: 20px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  button:hover {
+    transform: scale(1.05);
+  }
+  #status {
+    text-align: center;
+    margin-top: 15px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  @media (max-width: 600px) {
+    .container {
+      padding: 15px;
+    }
+    button {
+      font-size: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>I-foc Bath Solution </h2>
+  <p>We value your feedback! Please share your experience with us.</p>
+  <form id="feedbackForm">
+    <label>Rating (1-5):</label>
+    <input type="number" name="rating" min="1" max="5" required>
+
+    <label>Satisfaction Level:</label>
+    <select name="emoji">
+      <option value="😊">😊 Happy</option>
+      <option value="😒">😒 Dissatisfied</option>
+      <option value="😁">😁 Very Happy</option>
+      <option value="😤">😤 Frustrated</option>
+      <option value="😡">😡 Angry</option>
+    </select>
+
+    <label>Name:</label>
+    <input type="text" name="name">
+
+    <label>Email:</label>
+    <input type="email" name="email">
+
+    <label>Comments:</label>
+    <textarea name="comments"></textarea>
+
+    <button type="submit">Submit</button>
+  </form>
+  <p id="status"></p>
+</div>
+
+<script>
+  const scriptURL = "YOUR_GOOGLE_SCRIPT_WEB_APP_URL"; // Replace with your Apps Script web app link
+
+  document.getElementById('feedbackForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const ratingValue = parseInt(this.rating.value, 10);
+    if (isNaN(ratingValue) || ratingValue < 1 || ratingValue > 5) {
+      const status = document.getElementById('status');
+      status.innerText = "⚠️ Please enter a rating between 1 and 5.";
+      status.style.color = "orange";
+      status.style.opacity = "1";
+      setTimeout(() => status.style.opacity = "0", 3000);
+      return;
+    }
+
+    const formData = {
+      rating: ratingValue,
+      emoji: this.emoji.value,
+      name: this.name.value,
+      email: this.email.value,
+      comments: this.comments.value
+    };
+
+    try {
+      await fetch(scriptURL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      const status = document.getElementById('status');
+      status.innerText = "✅ Feedback sent!";
+      status.style.color = "green";
+      status.style.opacity = "1";
+      this.reset();
+      setTimeout(() => status.style.opacity = "0", 3000);
+    } catch (err) {
+      const status = document.getElementById('status');
+      status.innerText = "❌ Error sending feedback.";
+      status.style.color = "red";
+      status.style.opacity = "1";
+      console.error(err);
+      setTimeout(() => status.style.opacity = "0", 3000);
+    }
+  });
+</script>
+
+</body>
+</html>
